@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cine Privado</title>
+    <style>
+        /* Estilos generales con fondo de palomitas opaco */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #141414;
+            background-image: linear-gradient(rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.85)), url('https://images.unsplash.com/photo-1513106580091-1d82408b8cd6?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(31, 31, 31, 0.95);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+            max-width: 800px;
+            width: 90%;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            color: #e50914; /* Rojo streaming */
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+
+        /* Sección de Login */
+        .login-box {
+            margin-top: 25px;
+        }
+
+        .login-box p {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #cccccc;
+        }
+
+        input[type="password"] {
+            padding: 14px;
+            width: 70%;
+            border: 2px solid #333;
+            border-radius: 6px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        input[type="password"]:focus {
+            border-color: #e50914;
+        }
+
+        .btn-principal {
+            padding: 14px 32px;
+            background-color: #e50914;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .btn-principal:hover {
+            background-color: #b81d24;
+            transform: scale(1.03);
+        }
+
+        .error-message {
+            color: #ff3333;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* Pantalla de Carga */
+        .loading-box {
+            display: none;
+            margin: 40px 0;
+        }
+
+        .popcorn-loader {
+            font-size: 50px;
+            animation: pulse 1s infinite alternate;
+            display: inline-block;
+        }
+
+        .loading-text {
+            font-size: 20px;
+            color: #e50914;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 0.5; }
+            to { transform: scale(1.3); opacity: 1; }
+        }
+
+        /* Sección del Catálogo / Cartelera */
+        .movie-content {
+            display: none;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .movie-card {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            cursor: pointer;
+        }
+
+        .movie-poster {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        .synopsis-title {
+            color: #e50914;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .synopsis-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #ececec;
+            text-align: center;
+        }
+
+        .movie-info {
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .movie-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffffff;
+        }
+
+        .movie-metadata {
+            font-size: 15px;
+            color: #aaaaaa;
+            word-spacing: 5px;
+        }
+
+        .metadata-tag {
+            background-color: #333;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* Botón de acción centrado */
+        .actions-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .play-btn {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 14px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .play-btn:hover {
+            background-color: #e50914;
+            color: #ffffff;
+            transform: scale(1.03);
+        }
+
+        /* Contenedor de reproducción con iframe para Drive */
+        .media-container {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        iframe {
+            width: 100%;
+            height: 450px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.9);
+            background-color: #000;
+            border: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <h1>🍿 Mi Repositorio de Películas</h1>
+
+        <!-- PANTALLA DE ACCESO -->
+        <div id="loginSection" class="login-box">
+            <p>Introduce la contraseña para acceder al catálogo privado:</p>
+            <input type="password" id="passwordInput" placeholder="Escribe la clave aquí..." onkeydown="listenForEnter(event)">
+            <br>
+            <button class="btn-principal" onclick="checkPassword()">Entrar</button>
+            <p id="errorMsg" class="error-message">⚠️ Contraseña incorrecta. Inténtalo de nuevo.</p>
+        </div>
+
+        <!-- PANTALLA DE CARGA (PALOMITAS) -->
+        <div id="loadingSection" class="loading-box">
+            <div class="popcorn-loader">🍿</div>
+            <div class="loading-text" id="loadingText">PREPARANDO LAS PALOMITAS...</div>
+        </div>
+
+        <!-- SECCIÓN DE LA CARTELERA -->
+        <div id="movieSection" class="movie-content">
+            <p>¡Acceso concedido! Selecciona una opción:</p>
+            
+            <div class="movie-card" onclick="triggerMedia()">
+                <img class="movie-poster" src="https://tse4.mm.bing.net/th/id/OIP.nizPSZM0m6eeCAB1Z6KeCwHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Michael Poster">
+                <div class="movie-overlay">
+                    <div class="synopsis-title">Sinopsis</div>
+                    <div class="synopsis-text">
+                        Una mirada profunda y honesta a la vida, los triunfos, las tragedias y el genio musical inigualable del indiscutible Rey del Pop, Michael Jackson. Desde sus inicios con los Jackson 5 hasta convertirse en el mayor ícono global.
+                    </div>
+                </div>
+            </div>
+
+            <div class="movie-info">
+                <div class="movie-title">Michael</div>
+                <div class="movie-metadata">
+                    <span>2026</span> | <span class="metadata-tag">1080p</span> | <span>2h 35m</span>
+                </div>
+            </div>
+
+            <!-- Botón de reproducir centrado -->
+            <div class="actions-container">
+                <button class="play-btn" onclick="triggerMedia()">▶ Reproducir Película</button>
+            </div>
+
+            <!-- CONTENEDOR DE LA PELÍCULA CON PERMISOS DE PANTALLA COMPLETA ACTIVADOS -->
+            <div id="videoPlayerContainer" class="media-container">
+                <iframe id="mainDrivePlayer" src="" allow="autoplay" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const CLAVE_CORRECTA = "cine2026"; 
+
+        function listenForEnter(event) {
+            if (event.keyCode === 13) {
+                checkPassword();
+            }
+        }
+
+        function checkPassword() {
+            const inputVal = document.getElementById("passwordInput").value;
+            const errorMsg = document.getElementById("errorMsg");
+            const loginSection = document.getElementById("loginSection");
+            const loadingSection = document.getElementById("loadingSection");
+            const movieSection = document.getElementById("movieSection");
+            const loadingText = document.getElementById("loadingText");
+
+            if (inputVal === CLAVE_CORRECTA) {
+                loginSection.style.display = "none";
+                errorMsg.style.display = "none";
+                
+                loadingText.innerText = "PREPARANDO LAS PALOMITAS...";
+                loadingSection.style.display = "block";
+                
+                setTimeout(function() {
+                    loadingSection.style.display = "none";
+                    movieSection.style.display = "block"; 
+                }, 2500); 
+
+            } else {
+                errorMsg.style.display = "block";
+            }
+        }
+
+        // Activa el reproductor iframe pasando por las palomitas
+        function triggerMedia() {
+            const loadingSection = document.getElementById("loadingSection");
+            const movieSection = document.getElementById("movieSection");
+            const moviePlayer = document.getElementById("videoPlayerContainer");
+            const loadingText = document.getElementById("loadingText");
+            
+            moviePlayer.style.display = "none";
+            movieSection.style.display = "none";
+            
+            loadingText.innerText = "CARGANDO PELÍCULA...";
+            loadingSection.style.display = "block";
+
+            setTimeout(function() {
+                loadingSection.style.display = "none";
+                movieSection.style.display = "block";
+                
+                // Cargamos la vista previa oficial de Drive con tu ID
+                document.getElementById("mainDrivePlayer").src = "https://drive.google.com/file/d/1B-_y5i8zHEG038WaA9EMp8d7YESOp7Fz/preview";
+                
+                moviePlayer.style.display = "block";
+                moviePlayer.scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
